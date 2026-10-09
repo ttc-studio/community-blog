@@ -21,22 +21,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 30
+
+      # 한국 IP 러너(crawl-kr.yml)가 최근에 크롤링했으면 건너뛴다. 러너 PC 가 꺼져 있을 때만 여기서 크롤링.
+      - name: Check KR crawler
+        id: kr
+        run: |
+          recent=$(git log --since="50 minutes ago" --grep="(kr)" --format=%H -1)
+          if [ -n "$recent" ]; then
+            echo "한국 IP 크롤러가 최근 실행됨 ($recent) — 건너뜀"
+            echo "skip=true" >> $GITHUB_OUTPUT
+          else
+            echo "skip=false" >> $GITHUB_OUTPUT
+          fi
 
       - uses: actions/setup-node@v4
+        if: steps.kr.outputs.skip != 'true'
         with:
           node-version: '22'
           cache: npm
 
       - run: npm ci
+        if: steps.kr.outputs.skip != 'true'
 
       - name: Run crawler
+        if: steps.kr.outputs.skip != 'true'
         env:
           TZ: Asia/Seoul
         run: npx tsx scripts/crawl.ts
 
       - name: Commit and push
         id: commit
+        if: steps.kr.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
