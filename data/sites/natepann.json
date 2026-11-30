@@ -1,0 +1,35 @@
+{
+  "site": "natepann",
+  "totalCount": 2,
+  "lastUpdated": "2026-05-18T20:54:04.284Z",
+  "posts": [
+    {
+      "id": "natepann-1778536338093-5ivx6y",
+      "title": "사랑하면 당연히 다 퍼주는거 아니냐?ㅋ",
+      "author": "익명",
+      "url": "https://pann.nate.com/talk/375404390",
+      "site": "natepann",
+      "siteDisplayName": "네이트판",
+      "siteCategory": "community",
+      "viewCount": 288,
+      "commentCount": 1,
+      "likeCount": 10,
+      "createdAt": "2026-05-11T21:52:06.379Z",
+      "fetchedAt": "2026-05-11T21:52:02.971Z"
+    },
+    {
+      "id": "natepann-1778536338093-bdfi9e",
+      "title": "여자는 왜그렇게 돈많은남자를 좋아하죠?",
+      "author": "익명",
+      "url": "https://pann.nate.com/talk/375404116",
+      "site": "natepann",
+      "siteDisplayName": "네이트판",
+      "siteCategory": "community",
+      "viewCount": 11549,
+      "commentCount": 69,
+      "likeCount": 18,
+      "createdAt": "2026-05-11T21:52:04.902Z",
+      "fetchedAt": "2026-05-11T21:52:02.971Z"
+    }
+  ]
+}
