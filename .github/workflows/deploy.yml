@@ -5,6 +5,11 @@ on:
     # 6시간마다 정기 배포 (백업용)
     - cron: '0 */6 * * *'
   workflow_dispatch:
+    inputs:
+      seed:
+        description: '사이트에 상태 파일이 없을 때 한 번만: data-seed 태그의 스냅숏으로 배포'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,10 +30,16 @@ jobs:
 
       - run: npm ci
 
+      - name: Get crawl state
+        run: bash scripts/state.sh ${{ inputs.seed && 'seed' || 'pull' }}
+
       - name: Build static site
         env:
           NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
         run: npm run build
+
+      - name: Pack crawl state
+        run: bash scripts/state.sh pack
 
       - name: Deploy to Cloudflare Pages
         env:

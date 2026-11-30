@@ -9,6 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 주요 명령어
 
 ```bash
+npm run state:pull   # 최신 크롤링 데이터(data/) 받기 — dev/build 전에 한 번
 npm run dev          # 개발 서버 (http://localhost:3000)
 npm run build        # 정적 빌드 (out/ 디렉토리 생성)
 npm run lint         # ESLint 실행
@@ -21,6 +22,7 @@ npx tsx scripts/crawl.ts [사이트명]  # 특정 사이트만 크롤링
 - **정적 빌드**: `next.config.ts`에 `output: 'export'`. DB 없이 `data/posts.json`, `data/sites.json`을 import하여 빌드 시 정적 HTML 생성.
 - **클라이언트 사이드 필터/무한 스크롤**: `components/post-list.tsx`에서 useState로 사이트 필터, Intersection Observer로 무한 스크롤 처리.
 - **크롤링 스크립트**: `scripts/crawl.ts`가 크롤러를 직접 호출 → `data/*.json`에 저장. GitHub Actions로 30분마다 자동 실행.
+- **크롤링 데이터 보관**: `data/`는 git 에 커밋하지 않는다(용량이 커져서). 원본은 배포된 Cloudflare Pages 의 `/_state/data.tar.gz`. 워크플로가 `scripts/state.sh pull` → 크롤 → 빌드 → `state.sh pack` → 배포 순으로 이어받는다. 직접 `wrangler pages deploy` 할 때도 `pack` 을 빼면 다음 크롤이 데이터를 못 받는다. 상태 파일이 사라졌을 때는 Actions 에서 deploy.yml 을 seed=true 로 실행(data-seed 태그 스냅숏).
 - **크롤러 패턴**: `BaseCrawler` 추상 클래스를 상속. `lib/crawlers/index.ts`의 레지스트리에 등록. Cheerio로 HTML 파싱.
 
 ## 새 크롤러 추가 절차

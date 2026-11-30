@@ -60,3 +60,6 @@ prisma/*.db-journal
 /data/posts-hot.json
 /data/posts-stats.json
 /public/data/
+
+# 크롤링 데이터: git 에 두지 않는다. 원본은 배포된 사이트의 /_state/data.tar.gz (scripts/state.sh)
+/data/

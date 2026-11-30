@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "eslint",
     "crawl": "npx tsx scripts/crawl.ts",
+    "state:pull": "bash scripts/state.sh pull",
     "prepare-data": "tsx scripts/prepare-data.ts"
   },
   "dependencies": {

@@ -2,7 +2,7 @@ name: Auto Crawl (KR)
 
 # 한국 IP(셀프호스티드 러너, 라벨 korea)에서 크롤링한다.
 # 뽐뿌·오늘의유머·퀘이사존·익스트림무비 등은 GitHub 서버(해외 데이터센터 IP)를 403 으로 차단한다.
-# 러너: user-pc-kr(Windows PC), nas-kr(집 시놀로지 NAS의 Docker, Linux) — 켜져 있는 쪽이 가져간다.
+# 러너: Windows PC, 집 시놀로지 NAS의 Docker(Linux) — 켜져 있는 쪽이 가져간다.
 # 둘 다 꺼져 있으면 이 잡은 대기만 하고, crawl.yml(ubuntu)이 대신 크롤링한다.
 # 셀프호스티드 러너가 붙은 공개 저장소이므로 pull_request 트리거를 절대 추가하지 말 것.
 
@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   crawl:
@@ -46,36 +46,27 @@ jobs:
 
       - run: npm ci
 
+      - name: Pull crawl state
+        run: bash scripts/state.sh pull
+
       - name: Run crawler
         env:
           TZ: Asia/Seoul
         run: npx tsx scripts/crawl.ts
 
-      - name: Commit and push
-        id: commit
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/
-          if git diff --staged --quiet; then
-            echo "No changes to commit"
-            echo "changed=false" >> $GITHUB_OUTPUT
-          else
-            # "(kr)" 표시는 crawl.yml 이 한국 IP 크롤링이 살아있는지 판단하는 데 쓴다
-            git commit -m "chore: update crawled data (kr) [skip ci]"
-            git pull --rebase -X theirs origin master
-            git push
-            echo "changed=true" >> $GITHUB_OUTPUT
-          fi
+      # crawl.yml 이 한국 IP 크롤러가 살아 있는지 판단하는 데 쓴다(배포된 /_state/kr-crawled-at)
+      - name: Mark KR crawl time
+        run: date +%s > data/kr-crawled-at
 
       - name: Build static site
-        if: steps.commit.outputs.changed == 'true'
         env:
           NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
         run: npm run build
 
+      - name: Pack crawl state
+        run: bash scripts/state.sh pack
+
       - name: Deploy to Cloudflare Pages
-        if: steps.commit.outputs.changed == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

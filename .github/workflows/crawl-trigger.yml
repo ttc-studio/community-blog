@@ -1,11 +1,16 @@
 name: Crawl Chain Trigger
 
+# crawl.yml 이 끝날 때마다 띄운다. 28분 기다렸다가 다음 크롤을 실행한다.
+# GitHub cron 은 자주 밀리거나 빠지므로, cron 과 별개로 30분 간격을 이어 가는 장치.
 on:
   workflow_dispatch:
 
 concurrency:
   group: crawl-trigger
   cancel-in-progress: true
+
+permissions:
+  actions: write
 
 jobs:
   wait-and-trigger:
@@ -17,5 +22,5 @@ jobs:
 
       - name: Trigger crawl
         env:
-          GH_TOKEN: ${{ secrets.WORKFLOW_TRIGGER_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: gh workflow run crawl.yml --repo ${{ github.repository }} --ref master

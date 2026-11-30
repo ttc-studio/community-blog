@@ -13,6 +13,11 @@
 /data/*
   Cache-Control: public, max-age=300, stale-while-revalidate=1800
 
+# 크롤링 상태 파일(scripts/state.sh) — 캐시하지 않고 검색에서 뺀다
+/_state/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+
 # 전 경로 공통 — Cache-Control 은 넣지 않는다
 /*
   X-Content-Type-Options: nosniff
