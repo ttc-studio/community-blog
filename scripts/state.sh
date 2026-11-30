@@ -14,7 +14,8 @@ case "${1:-}" in
   pull)
     tmp="$(mktemp -d)"
     curl -fsSL --retry 3 --retry-delay 5 -o "$tmp/data.tar.gz" "$SITE/_state/data.tar.gz?t=$(date +%s)"
-    tar -tzf "$tmp/data.tar.gz" | grep -qx 'data/posts.json'
+    # grep -q 는 찾자마자 끝나서 tar 가 SIGPIPE 로 실패한다(pipefail) — 끝까지 읽게 둔다
+    tar -tzf "$tmp/data.tar.gz" | grep -x 'data/posts.json' > /dev/null
     rm -rf data/sites
     tar -xzf "$tmp/data.tar.gz"
     rm -rf "$tmp"
