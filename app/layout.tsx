@@ -3,8 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/constants";
 import Script from "next/script";
 import { GA_ID } from "@/lib/analytics";
-import { AdMobBanner } from '@/components/admob-banner';
-import { BottomAdContainer } from '@/components/bottom-ad-container';
 import { ViewerProvider } from '@/lib/contexts/viewer-context';
 import { ViewerOverlay } from '@/components/viewer-overlay';
 import { ScrollToTop } from '@/components/scroll-to-top';
@@ -62,15 +60,6 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
-        {/* Google AdSense */}
-        {process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID && (
-          <Script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID}`}
-            crossOrigin="anonymous"
-            strategy="afterInteractive"
-          />
-        )}
         {/* Google Analytics 4 — 리텐션/이탈 측정 */}
         {GA_ID && (
           <>
@@ -86,8 +75,6 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <ViewerProvider>
-          <AdMobBanner position="bottom" />
-          <BottomAdContainer />
           {children}
           <ScrollToTop />
           <ViewerOverlay />

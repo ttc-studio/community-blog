@@ -67,18 +67,8 @@ export default function PrivacyPage() {
               4. 광고
             </h2>
             <p>
-              본 서비스는 Google AdMob/AdSense 광고를 표시할 수 있습니다.
-              광고 제공을 위해 Google은 쿠키를 사용하여 사용자의 관심사 기반
-              광고를 표시할 수 있습니다. 사용자는
-              <a
-                href="https://www.google.com/settings/ads"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-600 dark:text-blue-400 underline ml-1"
-              >
-                Google 광고 설정
-              </a>
-              에서 맞춤 광고를 선택 해제할 수 있습니다.
+              본 서비스는 광고를 게재하지 않으며, 광고 목적으로 광고 ID 등
+              개인정보를 수집하거나 제3자에게 제공하지 않습니다.
             </p>
           </section>
 
@@ -114,7 +104,7 @@ export default function PrivacyPage() {
 
           <section className="pt-4 border-t border-gray-200 dark:border-gray-700">
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              <strong>최종 수정일:</strong> 2026년 3월 24일
+              <strong>최종 수정일:</strong> 2026년 11월 29일
             </p>
           </section>
         </div>
