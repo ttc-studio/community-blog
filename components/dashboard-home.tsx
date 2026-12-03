@@ -7,7 +7,9 @@ import { TrendStrip } from '@/components/trend-strip';
 import { useSubscriptions } from '@/lib/hooks/use-subscriptions';
 import { usePosts } from '@/lib/hooks/use-posts';
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
-import { setStoredItem, useHydrated, usePageLoadTime, useStoredItem } from '@/lib/hooks/use-client-value';
+import { setStoredItem, useHydrated, useIsCapacitorApp, usePageLoadTime, useStoredItem } from '@/lib/hooks/use-client-value';
+import { useNativeAdInset } from '@/lib/ad-state';
+import { useAdFreeHint } from '@/lib/hooks/use-ad-free-hint';
 import { SITE_NAME } from '@/lib/constants';
 import type { PostsStats, StaticPost, StaticSite } from '@/lib/types';
 
@@ -53,6 +55,7 @@ const ICONS = {
 // ── Rail (desktop icon column) ────────────────────────────────
 function Rail({ pathname }: { pathname: string }) {
   const router = useRouter();
+  const adHint = useAdFreeHint();
   const navItems = [
     { href: '/', icon: ICONS.home, label: '홈' },
     { href: '/trends', icon: ICONS.trend, label: '트렌드' },
@@ -100,6 +103,9 @@ function Rail({ pathname }: { pathname: string }) {
               <span className="absolute left-0 top-2.5 bottom-2.5 w-0.5 rounded-r" style={{ background: 'var(--accent)', left: -8 }} />
             )}
             <Icon d={item.icon} size={18} />
+            {item.href === '/settings' && adHint && (
+              <span aria-hidden="true" style={{ position: 'absolute', top: 8, right: 8, width: 8, height: 8, borderRadius: '50%', background: '#ef4444', boxShadow: '0 0 0 2px var(--surface)' }} />
+            )}
           </button>
         );
       })}
@@ -266,11 +272,14 @@ function TopBar({ title, sub, searchValue, onSearchChange }: {
 
 // ── Main DashboardHome ─────────────────────────────────────────
 export function DashboardHome({ initialPosts, initialSites, initialStats, keywords = [] }: Props) {
+  const adHint = useAdFreeHint();
   const router = useRouter();
   const pathname = usePathname();
   const { subscriptions, isLoaded } = useSubscriptions();
   // initialPosts 는 SSR 로 인라인된 최신 60건. 마운트 직후 전체 목록으로 교체된다.
   const { posts: allPosts, isComplete, error: postsError, refresh: refreshPosts } = usePosts({ initial: initialPosts });
+  const isApp = useIsCapacitorApp();
+  const adInset = useNativeAdInset();
   const [activeSite, setActiveSite] = useState<string | null>(null);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [activeKeyword, setActiveKeyword] = useState<string | null>(null);
@@ -428,7 +437,9 @@ export function DashboardHome({ initialPosts, initialSites, initialStats, keywor
         style={{
           background: 'var(--surface)',
           minHeight: '100vh',
-          paddingBottom: 'max(env(safe-area-inset-bottom), 16px)',
+          paddingBottom: isApp && adInset
+            ? `calc(${adInset}px + max(env(safe-area-inset-bottom), 0px))`
+            : 'max(env(safe-area-inset-bottom), 16px)',
         }}
       >
         {/* Mobile top bar */}
@@ -482,9 +493,10 @@ export function DashboardHome({ initialPosts, initialSites, initialStats, keywor
                 display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                 position: 'relative',
               }}
-              aria-label="설정"
+              aria-label={adHint ? '설정 (광고 없이 보기 가능)' : '설정'}
             >
               <Icon d={ICONS.settings} size={22} />
+              {adHint && <span aria-hidden="true" style={{ position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: '50%', background: '#ef4444', boxShadow: '0 0 0 2px var(--surface)' }} />}
             </button>
           </div>
 

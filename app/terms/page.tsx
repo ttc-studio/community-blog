@@ -104,7 +104,9 @@ export default function TermsPage() {
               제6조 (광고)
             </h2>
             <p className="text-sm">
-              본 서비스는 광고를 게재하지 않습니다.
+              서비스 운영을 위해 Google AdSense/AdMob 등의 광고가 게재될 수 있습니다.
+              광고는 서비스의 지속적인 운영과 개선을 위한 수익원으로 활용됩니다.
+              광고와 관련된 개인정보 처리는 개인정보처리방침에서 확인할 수 있습니다.
             </p>
           </section>
 
@@ -130,7 +132,7 @@ export default function TermsPage() {
 
           <section className="pt-4 border-t border-gray-200 dark:border-gray-700">
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              <strong>시행일:</strong> 2026년 11월 29일
+              <strong>시행일:</strong> 2026년 12월 3일
             </p>
           </section>
         </div>

@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { useViewer, type ViewerItem } from '@/lib/contexts/viewer-context';
+import { useNativeAdInset } from '@/lib/ad-state';
 import { useReadPosts } from '@/lib/hooks/use-read-posts';
 import { faviconUrl } from '@/lib/site-theme';
 
@@ -46,6 +48,10 @@ export function ViewerQueueStrip({ layout }: { layout: 'bottom' | 'side' }) {
   });
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
+
+  // 네이티브 앱의 AdMob 배너는 WebView 위에 그려지므로, 하단 스트립이 가려지지 않게 띄운다.
+  const isNative = Capacitor.isNativePlatform();
+  const adInset = useNativeAdInset();
 
   const toggle = () => {
     setCollapsed(prev => {
@@ -166,7 +172,9 @@ export function ViewerQueueStrip({ layout }: { layout: 'bottom' | 'side' }) {
   return (
     <div style={{
       flexShrink: 0, borderTop: '1px solid var(--border)', background: 'var(--surface)',
-      paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+      paddingBottom: isNative && adInset
+        ? `calc(${adInset}px + env(safe-area-inset-bottom, 0px))`
+        : 'env(safe-area-inset-bottom, 0px)',
     }}>
       {header}
       {!collapsed && (

@@ -2,10 +2,11 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { formatRelativeTime } from '@/lib/utils';
-import { useNow, usePageLoadTime } from '@/lib/hooks/use-client-value';
+import { useIsCapacitorApp, useNow, usePageLoadTime } from '@/lib/hooks/use-client-value';
 import { useReadPosts } from '@/lib/hooks/use-read-posts';
 import { usePosts } from '@/lib/hooks/use-posts';
 import { useBookmarks } from '@/lib/hooks/use-bookmarks';
+import { useNativeAdInset } from '@/lib/ad-state';
 import { isDomainBlocked } from '@/lib/utils/blocked-domains';
 import { openExternal } from '@/lib/open-external';
 import { useViewer } from '@/lib/contexts/viewer-context';
@@ -336,6 +337,8 @@ export function HotPosts({ initialPosts }: Props) {
   );
   const [shown, setShown] = useState(PAGE_SIZE);
   const [isLoading, setIsLoading] = useState(false);
+  const isApp = useIsCapacitorApp();
+  const adInset = useNativeAdInset();
   const loadRef = useRef<HTMLDivElement>(null);
   const hasMore = shown < posts.length;
 
@@ -365,7 +368,10 @@ export function HotPosts({ initialPosts }: Props) {
       `${String(loadedDate.getHours() % 12 || 12).padStart(2, '0')}:${String(loadedDate.getMinutes()).padStart(2, '0')} 기준`
     : '';
 
-  const mobilePadBottom = 'max(env(safe-area-inset-bottom), 16px)';
+  const mobilePadBottom =
+    isApp && adInset
+      ? `calc(${adInset}px + max(env(safe-area-inset-bottom), 0px))`
+      : 'max(env(safe-area-inset-bottom), 16px)';
 
   return (
     <div
